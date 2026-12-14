@@ -114,6 +114,17 @@ The times are on the same clock as `audiate.render`, so the line lines up with t
 
 `audiate.attach_lyrics(line, "Light a can-dle")` puts hand-written lyrics on the notes instead (read them with `with_lyrics=False`).
 
+## Making a SoundFont: one-note samples to an instrument
+
+The other direction from the `fluidsynth` engine: `audiate.sampler` writes one-note samples as a playable sampler instrument, an SF2 (what browser SoundFont synths load) and an SFZ with one WAV per note (what desktop samplers open). Each sample is played from its own key up to the midpoints with its neighbours; stereo is folded to mono.
+
+```python
+from audiate.sampler import write_instrument
+
+paths = write_instrument({48: (c3, 44100), 60: (c4, 44100)}, "out", name="Pad")
+# {'sf2': Path('out/Pad.sf2'), 'sfz': Path('out/Pad.sfz')}
+```
+
 ## System dependencies
 
 - **FluidSynth** (for the `fluidsynth` engine): `brew install fluid-synth` /
