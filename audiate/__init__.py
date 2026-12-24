@@ -88,7 +88,9 @@ def render(
             **chord chart** (iReal ``irealb://`` URL / ``| C | Am |`` / ChordPro)
             when ``accompy`` is installed.
         engine: Synthesis engine name, or ``'auto'`` (default) which picks
-            ``'fluidsynth'`` when a SoundFont is available, else ``'sine'``.
+            ``'fluidsynth'`` when both a SoundFont and ``pyFluidSynth`` are
+            available, else ``'sine'``. A ``soundfont`` given here is always
+            played through ``'fluidsynth'``.
         sample_rate: Requested output sample rate in Hz (engines that control it
             honor it; an external tool may report its own rate back).
         soundfont: Path to a ``.sf2``/``.sf3`` SoundFont (for ``fluidsynth``).
@@ -120,8 +122,10 @@ def _resolve_engine(engine: str, *, soundfont: str = None) -> str:
         if engine not in engines:
             raise ValueError(f"Unknown engine {engine!r}. Available: {list_engines()}")
         return engine
-    from audiate.synth import default_soundfont
+    from audiate.synth import _has_pyfluidsynth, default_soundfont
 
-    if soundfont or default_soundfont():
+    # A SoundFont the caller names is never swapped for sines behind their back: where
+    # pyFluidSynth is missing, the engine says so.
+    if soundfont or (default_soundfont() and _has_pyfluidsynth()):
         return "fluidsynth"
     return "sine"

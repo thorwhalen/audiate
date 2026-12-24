@@ -73,10 +73,10 @@ score (MIDI / MusicXML / ABC / kern / MEI / …)
 | Engine | Quality | Needs | Use for |
 |---|---|---|---|
 | `sine` | basic | nothing (pure NumPy) | tests, CI, quick previews — always works |
-| `fluidsynth` | good | FluidSynth + a SoundFont | the default once a SoundFont is present |
+| `fluidsynth` | good | FluidSynth + a SoundFont | the default once pyFluidSynth and a SoundFont are present |
 | `musescore` | best | the MuseScore CLI | notation-aware audio (dynamics, articulations, repeats) |
 
-`engine="auto"` (the default) uses `fluidsynth` when a SoundFont is available,
+`engine="auto"` (the default) uses `fluidsynth` when pyFluidSynth and a SoundFont are available,
 otherwise falls back to `sine`.
 
 ```python

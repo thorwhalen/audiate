@@ -117,6 +117,15 @@ def default_soundfont() -> Optional[str]:
     return None
 
 
+def _has_pyfluidsynth() -> bool:
+    """Whether ``pyFluidSynth`` can be imported (it also needs the FluidSynth library)."""
+    try:
+        import fluidsynth  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
 @register_engine("fluidsynth")
 def render_fluidsynth(pm, *, sample_rate: int = 44100, soundfont: str = None, **opts):
     """SoundFont synthesis via ``pretty_midi.fluidsynth``.
