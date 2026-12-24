@@ -92,8 +92,8 @@ def render(
         engine: Synthesis engine name, or ``'auto'`` (default) which picks
             ``'fluidsynth'`` when both a SoundFont and ``pyFluidSynth`` are
             available, else ``'sine'`` (with a warning when only
-            ``pyFluidSynth`` is missing). A ``soundfont`` given here is always
-            played through ``'fluidsynth'``.
+            ``pyFluidSynth`` is missing). With ``'auto'``, a ``soundfont`` given
+            here always selects ``'fluidsynth'``.
         sample_rate: Requested output sample rate in Hz (engines that control it
             honor it; an external tool may report its own rate back).
         soundfont: Path to a ``.sf2``/``.sf3`` SoundFont (for ``fluidsynth``).
@@ -139,7 +139,8 @@ def _resolve_engine(engine: str, *, soundfont: str = None) -> str:
         return "fluidsynth"
     warnings.warn(
         f"Rendering with plain sines: the SoundFont {found!r} needs pyFluidSynth, "
-        f"which cannot be imported ({problem}). See the README's system "
+        f"which cannot be imported ({problem}). Try "
+        f"pip install 'audiate[fluidsynth]', see the README's system "
         f"dependencies, or pass engine='sine'.",
         stacklevel=3,
     )
