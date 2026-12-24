@@ -1,6 +1,7 @@
 """``engine="auto"`` picks FluidSynth only when it can play, else sines."""
 
 import sys
+import warnings
 
 import pytest
 
@@ -36,7 +37,13 @@ def machine(monkeypatch, tmp_path):
 )
 def test_auto_needs_the_package_and_a_soundfont(machine, soundfont, package, engine):
     machine(soundfont=soundfont, package=package)
-    assert audiate._resolve_engine("auto") == engine
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        assert audiate._resolve_engine("auto") == engine
+    # said only where a SoundFont goes unused
+    assert ["pyFluidSynth" in str(w.message) for w in caught] == (
+        [True] if soundfont and not package else []
+    )
 
 
 def test_render_works_with_a_soundfont_but_no_package(machine):
@@ -46,7 +53,8 @@ def test_render_works_with_a_soundfont_but_no_package(machine):
     pm = pretty_midi.PrettyMIDI()
     pm.instruments.append(pretty_midi.Instrument(program=0))
     pm.instruments[0].notes.append(pretty_midi.Note(100, 69, 0.0, 0.1))
-    assert audiate.render(pm, sample_rate=8000).engine == "sine"
+    with pytest.warns(UserWarning, match="pyFluidSynth"):
+        assert audiate.render(pm, sample_rate=8000).engine == "sine"
 
 
 def test_a_soundfont_the_caller_names_is_not_ignored(machine):

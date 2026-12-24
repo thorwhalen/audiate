@@ -43,6 +43,8 @@ pipeline; the AI-enhancement stage lives in ``arioso``, and chord-chart
 arrangement lives in ``accompy``.
 """
 
+import warnings
+
 from audiate.base import AudioData
 from audiate.ingest import detect_format, to_pretty_midi
 from audiate.ops import crop, export
@@ -89,7 +91,8 @@ def render(
             when ``accompy`` is installed.
         engine: Synthesis engine name, or ``'auto'`` (default) which picks
             ``'fluidsynth'`` when both a SoundFont and ``pyFluidSynth`` are
-            available, else ``'sine'``. A ``soundfont`` given here is always
+            available, else ``'sine'`` (with a warning when only
+            ``pyFluidSynth`` is missing). A ``soundfont`` given here is always
             played through ``'fluidsynth'``.
         sample_rate: Requested output sample rate in Hz (engines that control it
             honor it; an external tool may report its own rate back).
@@ -122,10 +125,22 @@ def _resolve_engine(engine: str, *, soundfont: str = None) -> str:
         if engine not in engines:
             raise ValueError(f"Unknown engine {engine!r}. Available: {list_engines()}")
         return engine
-    from audiate.synth import _has_pyfluidsynth, default_soundfont
+    from audiate.synth import _pyfluidsynth_problem, default_soundfont
 
-    # A SoundFont the caller names is never swapped for sines behind their back: where
-    # pyFluidSynth is missing, the engine says so.
-    if soundfont or (default_soundfont() and _has_pyfluidsynth()):
+    if (
+        soundfont
+    ):  # asked for by name: where pyFluidSynth is missing, the engine says so
         return "fluidsynth"
+    found = default_soundfont()
+    if not found:
+        return "sine"
+    problem = _pyfluidsynth_problem()
+    if problem is None:
+        return "fluidsynth"
+    warnings.warn(
+        f"Rendering with plain sines: the SoundFont {found!r} needs pyFluidSynth, "
+        f"which cannot be imported ({problem}). See the README's system "
+        f"dependencies, or pass engine='sine'.",
+        stacklevel=3,
+    )
     return "sine"
