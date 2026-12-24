@@ -10,7 +10,7 @@ Tiers (progressive disclosure):
   available. Deterministic and cheap -- ideal for tests, CI, and quick previews.
 - ``fluidsynth`` -- SoundFont synthesis via ``pretty_midi.fluidsynth`` (needs the
   FluidSynth library + ``pyFluidSynth`` + a ``.sf2``/``.sf3`` SoundFont). The
-  quality default once a SoundFont is available.
+  quality default once pyFluidSynth and a SoundFont are available.
 - ``musescore`` -- shells out to the MuseScore CLI for notation-aware audio
   (dynamics/articulations/repeats). Highest quality; needs the MuseScore binary.
 """
@@ -114,6 +114,18 @@ def default_soundfont() -> Optional[str]:
     for path in _SOUNDFONT_CANDIDATES:
         if os.path.exists(path):
             return path
+    return None
+
+
+def _pyfluidsynth_problem() -> Optional[str]:
+    """Why ``pyFluidSynth`` cannot be imported, or ``None`` when it can.
+
+    The import also fails when the FluidSynth library itself is not found.
+    """
+    try:
+        import fluidsynth  # noqa: F401
+    except ImportError as e:
+        return str(e)
     return None
 
 

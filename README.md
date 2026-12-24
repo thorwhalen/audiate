@@ -73,11 +73,11 @@ score (MIDI / MusicXML / ABC / kern / MEI / …)
 | Engine | Quality | Needs | Use for |
 |---|---|---|---|
 | `sine` | basic | nothing (pure NumPy) | tests, CI, quick previews — always works |
-| `fluidsynth` | good | FluidSynth + a SoundFont | the default once a SoundFont is present |
+| `fluidsynth` | good | FluidSynth + a SoundFont | the default once pyFluidSynth and a SoundFont are present |
 | `musescore` | best | the MuseScore CLI | notation-aware audio (dynamics, articulations, repeats) |
 
-`engine="auto"` (the default) uses `fluidsynth` when a SoundFont is available,
-otherwise falls back to `sine`.
+`engine="auto"` (the default) uses `fluidsynth` when pyFluidSynth and a SoundFont are available,
+otherwise falls back to `sine` (with a warning when only pyFluidSynth is missing).
 
 ```python
 audio = audiate.render("song.mid", engine="fluidsynth", soundfont="MyPiano.sf2")
@@ -128,7 +128,7 @@ paths = write_instrument({48: (c3, 44100), 60: (c4, 44100)}, "out", name="Pad")
 ## System dependencies
 
 - **FluidSynth** (for the `fluidsynth` engine): `brew install fluid-synth` /
-  `apt install fluidsynth`, plus a SoundFont (`.sf2`/`.sf3`). Point `audiate` at
+  `apt install fluidsynth`, the Python package `pyFluidSynth`, plus a SoundFont (`.sf2`/`.sf3`). Point `audiate` at
   one with `soundfont=...` or `$AUDIATE_SOUNDFONT`; good free options include
   **MuseScore_General.sf3** (MIT) and **FluidR3_GM** (MIT).
 - **MuseScore** (for the `musescore` engine): the desktop app's `mscore` binary.
