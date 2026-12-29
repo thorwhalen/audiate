@@ -40,6 +40,8 @@ _CHORD_RE = re.compile(
 _ABC_HEADER_RE = re.compile(r"(?mi)^[XKMLTQVWZ]:")
 #: Beat / bar-repeat glyphs that appear in chord charts but are not chords.
 _BEAT_GLYPHS = frozenset({"/", ".", "%", "x", "X", "-"})
+#: The beat glyphs that, alone in a bar, repeat the whole bar before.
+_BAR_REPEATS = frozenset({"%", "x", "X"})
 _EXT_FORMAT = {
     ".mid": "midi",
     ".midi": "midi",
@@ -122,6 +124,12 @@ def _normalize_chord_source(s: str) -> str:
     turns ChordPro (``[C]la [G]la``) into ``| C | G |``, and strips beat glyphs
     from bar-line charts (``| C / / / | Am / / / |`` -> ``| C | Am |``) while
     preserving multi-chord bars (``| Dm7 G7 | C |`` stays intact).
+
+    A bar of beat glyphs alone keeps its place in the chart: one repeat sign
+    (``%`` or ``x``) plays the bar before again, slashes hold its last chord.
+
+    >>> _normalize_chord_source("| Dm7 G7 | % | / / / / | C |")
+    '| Dm7 G7 | Dm7 G7 | G7 | C |'
     """
     s = s.strip()
     if s.startswith(_IREAL_PREFIXES):
@@ -130,11 +138,15 @@ def _normalize_chord_source(s: str) -> str:
     if syms:
         return "| " + " | ".join(syms) + " |"
     if "|" in s:
-        bars = [
-            " ".join(t for t in cell.split() if t not in _BEAT_GLYPHS)
-            for cell in s.split("|")
-        ]
-        bars = [b for b in bars if b]
+        bars: list[str] = []
+        for cell in s.split("|"):
+            tokens = cell.split()
+            chords = [t for t in tokens if t not in _BEAT_GLYPHS]
+            if chords:
+                bars.append(" ".join(chords))
+            elif tokens and bars:  # nothing to repeat before the first chord
+                repeats_bar = sum(t in _BAR_REPEATS for t in tokens) == 1
+                bars.append(bars[-1] if repeats_bar else bars[-1].split()[-1])
         if bars:
             return "| " + " | ".join(bars) + " |"
     return s
