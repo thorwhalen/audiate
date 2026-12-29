@@ -84,6 +84,7 @@ def test_normalize_chord_source(raw, expected):
         ("| C | x | X | G |", "| C | C | C | G |"),
         # the whole bar is repeated, not its last chord, and again by the next sign
         ("| Dm7 G7 | % | % | C |", "| Dm7 G7 | Dm7 G7 | Dm7 G7 | C |"),
+        ("| Dm7 G7 | x | X | C |", "| Dm7 G7 | Dm7 G7 | Dm7 G7 | C |"),
         ("| Dm7 G7 | % / / / | C |", "| Dm7 G7 | Dm7 G7 | C |"),
         # a mark on every beat holds the last chord
         ("| Dm7 G7 | / / / / | C |", "| Dm7 G7 | G7 | C |"),
@@ -92,6 +93,11 @@ def test_normalize_chord_source(raw, expected):
         # beside a chord they are beats, as before; an empty bar is still no bar
         ("| C % % % | F x G x |", "| C | F G |"),
         ("| C || F | | G |\n| A |", "| C | F | G | A |"),
+        # the colons of a repeated section are not chords
+        ("|: Dm7 G7 | % :|", "| Dm7 G7 | Dm7 G7 |"),
+        ("| C | F G :| / / / / ||: Am:|", "| C | F G | G | Am |"),
+        # a word after the chord is not held
+        ("| C G fine | / / / / |", "| C G fine | G |"),
         # nothing to repeat
         ("| % | / / | C |", "| C |"),
     ],
