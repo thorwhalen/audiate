@@ -77,6 +77,36 @@ def test_normalize_chord_source(raw, expected):
     assert _normalize_chord_source(raw) == expected
 
 
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("| C | % | F | G |", "| C | C | F | G |"),
+        ("| C | x | X | G |", "| C | C | C | G |"),
+        # the whole bar is repeated, not its last chord, and again by the next sign
+        ("| Dm7 G7 | % | % | C |", "| Dm7 G7 | Dm7 G7 | Dm7 G7 | C |"),
+        ("| Dm7 G7 | x | X | C |", "| Dm7 G7 | Dm7 G7 | Dm7 G7 | C |"),
+        ("| Dm7 G7 | % / / / | C |", "| Dm7 G7 | Dm7 G7 | C |"),
+        # a mark on every beat holds the last chord
+        ("| Dm7 G7 | / / / / | C |", "| Dm7 G7 | G7 | C |"),
+        ("| Dm7 G7 | % % % % | C |", "| Dm7 G7 | G7 | C |"),
+        ("| C | . . . . | N.C. | % |", "| C | C | N.C. | N.C. |"),
+        # beside a chord they are beats, as before; an empty bar is still no bar
+        ("| C % % % | F x G x |", "| C | F G |"),
+        ("| C || F | | G |\n| A |", "| C | F | G | A |"),
+        # the colons of a repeated section are not chords
+        ("|: Dm7 G7 | % :|", "| Dm7 G7 | Dm7 G7 |"),
+        ("| C | F G :| / / / / ||: Am:|", "| C | F G | G | Am |"),
+        ("| : C : | % ::|", "| C | C |"),
+        # any spelling of a chord is held
+        ("| Dm7 G7sus | / / / / | C^7 | / |", "| Dm7 G7sus | G7sus | C^7 | C^7 |"),
+        # nothing to repeat
+        ("| % | / / | C |", "| C |"),
+    ],
+)
+def test_a_bar_of_beat_glyphs_keeps_its_place(raw, expected):
+    assert _normalize_chord_source(raw) == expected
+
+
 def test_existing_file_is_not_chords(tmp_path):
     f = tmp_path / "weird|name"
     f.write_text("x")
@@ -133,3 +163,10 @@ def test_arrange_real_chart():
     pm = to_pretty_midi("| Dm7 | G7 | Cmaj7 | A7 |", tempo=120)
     notes = [n for inst in pm.instruments for n in inst.notes]
     assert notes, "accompy arrangement produced no notes"
+
+
+def test_a_repeated_bar_lasts_as_long_as_a_written_one():
+    pytest.importorskip("accompy")
+    written = to_pretty_midi("| Dm7 G7 | Dm7 G7 | Cmaj7 | Cmaj7 |", tempo=120)
+    signs = to_pretty_midi("| Dm7 G7 | % | Cmaj7 | / / / / |", tempo=120)
+    assert signs.get_end_time() == pytest.approx(written.get_end_time(), abs=1.0)
