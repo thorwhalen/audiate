@@ -140,17 +140,14 @@ def _normalize_chord_source(s: str) -> str:
     if "|" in s:
         bars: list[str] = []
         # the colons of ``|: C :|`` belong to the bar lines
-        for cell in re.split(r":?\|:?", s):
+        for cell in re.split(r"[:\s]*\|[:\s]*", s):
             tokens = cell.split()
             chords = [t for t in tokens if t not in _BEAT_GLYPHS]
             if chords:
                 bars.append(" ".join(chords))
             elif tokens and bars:  # nothing to repeat before the first chord
-                if sum(t in _BAR_REPEATS for t in tokens) == 1:
-                    bars.append(bars[-1])
-                else:
-                    held = bars[-1].split()
-                    bars.append(([t for t in held if _CHORD_RE.match(t)] or held)[-1])
+                repeats_bar = sum(t in _BAR_REPEATS for t in tokens) == 1
+                bars.append(bars[-1] if repeats_bar else bars[-1].split()[-1])
         if bars:
             return "| " + " | ".join(bars) + " |"
     return s

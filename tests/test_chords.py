@@ -96,8 +96,9 @@ def test_normalize_chord_source(raw, expected):
         # the colons of a repeated section are not chords
         ("|: Dm7 G7 | % :|", "| Dm7 G7 | Dm7 G7 |"),
         ("| C | F G :| / / / / ||: Am:|", "| C | F G | G | Am |"),
-        # a word after the chord is not held
-        ("| C G fine | / / / / |", "| C G fine | G |"),
+        ("| : C : | % ::|", "| C | C |"),
+        # any spelling of a chord is held
+        ("| Dm7 G7sus | / / / / | C^7 | / |", "| Dm7 G7sus | G7sus | C^7 | C^7 |"),
         # nothing to repeat
         ("| % | / / | C |", "| C |"),
     ],
